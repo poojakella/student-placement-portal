@@ -46,7 +46,7 @@ const emptyJob = {
 const [jobForm, setJobForm] = useState(emptyJob);
   // Load jobs from backend
   useEffect(() => {
-    fetch('http://localhost:5000/api/jobs')
+    fetch('https://placemate-backendd.onrender.com/api/jobs')
       .then((response) => {
         if (!response.ok) {
           throw new Error('Failed to fetch jobs');
@@ -73,7 +73,7 @@ useEffect(() => {
     return;
   }
 
-  fetch('http://localhost:5000/api/applications', {
+  fetch('https://placemate-backendd.onrender.com/api/applications', {
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -119,7 +119,7 @@ useEffect(() => {
       const token = localStorage.getItem('placemateToken');
 
 const response = await fetch(
-  'http://localhost:5000/api/admin/dashboard',
+  'https://placemate-backendd.onrender.com/api/admin/dashboard',
   {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -164,7 +164,7 @@ async function submitApplication(job) {
     setIsAuthenticating(true);
     try {
       const response = await fetch(
-        `http://localhost:5000/api/${authMode}`,
+        `https://placemate-backendd.onrender.com/api/${authMode}`,
         {
           method: 'POST',
           headers: {
@@ -242,8 +242,8 @@ const saveJob = async (event) => {
   try {
     const response = await fetch(
       editingJobId
-        ? `http://localhost:5000/api/jobs/${editingJobId}`
-        : 'http://localhost:5000/api/jobs',
+        ? `https://placemate-backendd.onrender.com/api/jobs/${editingJobId}`
+        : 'https://placemate-backendd.onrender.com/api/jobs',
       {
         method: editingJobId ? 'PUT' : 'POST',
         headers: {
@@ -260,7 +260,7 @@ const saveJob = async (event) => {
       throw new Error(data.message || 'Unable to save job');
     }
 
-    const jobsResponse = await fetch('http://localhost:5000/api/jobs');
+    const jobsResponse = await fetch('https://placemate-backendd.onrender.com/api/jobs');
     setJobs(await jobsResponse.json());
 
     setShowJobForm(false);
@@ -281,7 +281,7 @@ const deleteJob = async (id) => {
 
   try {
     const response = await fetch(
-      `http://localhost:5000/api/jobs/${id}`,
+      `https://placemate-backendd.onrender.com/api/jobs/${id}`,
       { method: 'DELETE' }
     );
 
@@ -291,7 +291,7 @@ const deleteJob = async (id) => {
       throw new Error(data.message || 'Unable to delete job');
     }
 
-    const jobsResponse = await fetch('http://localhost:5000/api/jobs');
+    const jobsResponse = await fetch('https://placemate-backendd.onrender.com/api/jobs');
     setJobs(await jobsResponse.json());
 
     await openAdminDashboard();
