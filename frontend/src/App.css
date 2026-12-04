@@ -2509,5 +2509,219 @@ footer p {
   }
 }
 
+.job-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.job-modal {
+  position: relative;
+  background: #fff;
+  color: #14213d;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 32px;
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2);
+}
+
+.job-modal h2 {
+  margin: 16px 0 8px;
+}
+
+.job-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  border: 0;
+  background: #eef3ff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.application-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.application-form label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.application-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d7deeb;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.job-detail-section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e5eaf3;
+}
+
+.job-detail-section h3 {
+  margin: 0 0 12px;
+  color: #14213d;
+  font-size: 18px;
+}
+
+.job-detail-section p,
+.job-detail-section li {
+  color: #5b6475;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.job-detail-section ul {
+  padding-left: 22px;
+  margin-bottom: 0;
+}
+
+.job-detail-section li {
+  margin-bottom: 8px;
+}
+
+.job-modal {
+  max-width: 600px;
+}
+
+/* Premium PlaceMate Job Details */
+.job-modal-backdrop {
+  backdrop-filter: blur(8px);
+  background: rgba(10, 20, 45, 0.72);
+}
+
+.job-modal {
+  max-width: 680px;
+  padding: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+  box-shadow: 0 30px 90px rgba(4, 15, 40, 0.3);
+  animation: jobModalEnter 0.25s ease-out;
+}
+
+.job-modal h2 {
+  margin: 18px 0 10px;
+  color: #14213d;
+  font-size: clamp(26px, 4vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+}
+
+.job-modal > p {
+  color: #58657b;
+  line-height: 1.7;
+}
+
+.job-modal .job-type {
+  display: inline-flex;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #e8efff;
+  color: #285de5;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.job-detail-section {
+  margin-top: 25px;
+  padding: 20px;
+  border: 1px solid #e7ecf5;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.job-detail-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: #192b4d;
+  font-size: 17px;
+}
+
+.job-detail-section p,
+.job-detail-section li {
+  color: #606c80;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.job-detail-section ul {
+  padding-left: 20px;
+}
+
+.job-modal .application-form {
+  margin-top: 24px;
+}
+
+.job-modal .apply-btn {
+  min-height: 46px;
+  border-radius: 12px;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.job-modal .apply-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(40, 93, 229, 0.22);
+}
+
+.job-modal-close {
+  display: grid;
+  place-items: center;
+  color: #34425b;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.job-modal-close:hover {
+  background: #dce6ff;
+  transform: rotate(90deg);
+}
+
+@keyframes jobModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .job-modal {
+    padding: 24px 18px;
+    border-radius: 20px;
+  }
+
+  .job-detail-section {
+    padding: 16px;
+  }
+}
+
+
 
 

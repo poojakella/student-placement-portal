@@ -218,16 +218,16 @@ app.delete('/api/jobs/:id', authenticateToken, requireAdmin, async (req, res) =>
   }
 });
 
-app.post('/api/applications', async (req, res) => {
+
+app.post('/api/applications', authenticateToken, async (req, res) => {
   try {
-    const { studentName, email, jobId, jobTitle, company } = req.body;
+    const { studentName, jobId, jobTitle, company } = req.body;
 
     if (
       !studentName?.trim() ||
-      !email?.trim() ||
       !jobId ||
-      !jobTitle ||
-      !company
+      !jobTitle?.trim() ||
+      !company?.trim()
     ) {
       return res.status(400).json({
         success: false,
@@ -235,12 +235,28 @@ app.post('/api/applications', async (req, res) => {
       });
     }
 
+    const user = await User.findById(req.user.userId);
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'User account not found. Please log in again.',
+      });
+    }
+
+    if (user.role !== 'student') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only student accounts can apply for jobs.',
+      });
+    }
+
     const application = await Application.create({
-      studentName,
-      email,
+      studentName: user.name,
+      email: user.email,
       jobId: Number(jobId),
-      jobTitle,
-      company,
+      jobTitle: jobTitle.trim(),
+      company: company.trim(),
     });
 
     res.status(201).json({
@@ -258,20 +274,43 @@ app.post('/api/applications', async (req, res) => {
   }
 });
 
-app.get('/api/applications', async (req, res) => {
+
+app.get('/api/applications', authenticateToken, async (req, res) => {
   try {
-    const applications = await Application.find().sort({
-      appliedAt: -1,
-    });
+    let applications;
+
+    if (req.user.role === 'admin') {
+      applications = await Application.find().sort({
+        appliedAt: -1,
+      });
+    } else {
+      const user = await User.findById(req.user.userId);
+
+      if (!user) {
+        return res.status(401).json({
+          success: false,
+          message: 'User account not found. Please log in again.',
+        });
+      }
+
+      applications = await Application.find({
+        email: user.email,
+      }).sort({
+        appliedAt: -1,
+      });
+    }
 
     res.json(applications);
   } catch (error) {
     console.error('Fetch applications error:', error.message);
     res.status(500).json({
+      success: false,
       message: 'Could not fetch applications.',
     });
   }
 });
+
+
 
 app.post('/api/register', async (req, res) => {
   try {

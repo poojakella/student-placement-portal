@@ -103,3 +103,4 @@ Open the local URL displayed by Vite in your terminal.
 
 Developed as a full-stack student project to demonstrate web development and job application management.
 
+

@@ -5,9 +5,9 @@ import './App.css';
 function App() {
   const [toast, setToast] = useState(null);
 
-function showToast(message, type = 'success') {
-  setToast({ message, type });
-}
+  function showToast(message, type = 'success') {
+    setToast({ message, type });
+  }
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showJobForm, setShowJobForm] = useState(false);
@@ -17,13 +17,18 @@ function showToast(message, type = 'success') {
   const [location, setLocation] = useState('');
   const [jobType, setJobType] = useState('All');
   const [searched, setSearched] = useState(false);
-  const [apiStatus, setApiStatus] = useState('Connecting to backend...');
+  const [apiStatus, setApiStatus] = useState('');
 
   const [showApplications, setShowApplications] = useState(false);
   const [applications, setApplications] = useState([]);
 
   const [showAdmin, setShowAdmin] = useState(false);
   const [adminStats, setAdminStats] = useState(null);
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [showApplicationForm, setShowApplicationForm] = useState(false);
+  const [studentName, setStudentName] = useState('');
+  const [applicationEmail, setApplicationEmail] = useState('');
+  const [isApplying, setIsApplying] = useState(false);
 
   const [authMode, setAuthMode] = useState('');
   const [authName, setAuthName] = useState('');
@@ -50,31 +55,42 @@ const [jobForm, setJobForm] = useState(emptyJob);
       })
       .then((data) => {
         setJobs(data);
-        setApiStatus('Connected to backend successfully!');
       })
       .catch((error) => {
         console.error('Jobs fetch error:', error);
         setApiStatus('Backend connection failed. Please check the server.');
       });
   }, []);
+useEffect(() => {
+  if (!showApplications) return;
 
-  // Load applications when the applications page opens
-  useEffect(() => {
-    if (!showApplications) return;
+  const token = localStorage.getItem('placemateToken');
 
-    fetch('http://localhost:5000/api/applications')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch applications');
-        }
-        return response.json();
-      })
-      .then((data) => setApplications(data))
-      .catch((error) => {
-        console.error('Applications error:', error);
-        showToast('Could not load applications. Please check the backend.', 'error');
-      });
-  }, [showApplications]);
+  if (!token || !loggedInUser) {
+    setShowApplications(false);
+    setAuthMode('login');
+    showToast('Please log in to view your applications.', 'error');
+    return;
+  }
+
+  fetch('http://localhost:5000/api/applications', {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error('Please log in again to view your applications.');
+      }
+      return response.json();
+    })
+    .then((data) => setApplications(data))
+    .catch((error) => {
+      console.error('Applications error:', error);
+      showToast(error.message || 'Could not load applications.', 'error');
+    });
+}, [showApplications]);
+
 
   const filteredJobs = jobs.filter((job) => {
     const text = `${job.title} ${job.company} ${job.skills}`.toLowerCase();
@@ -97,14 +113,7 @@ const [jobForm, setJobForm] = useState(emptyJob);
     setSearched(true);
     setShowAdmin(false);
     setShowApplications(false);
-
-    setTimeout(() => {
-      document.getElementById('jobs')?.scrollIntoView({
-        behavior: 'smooth',
-      });
-    }, 0);
   }
-
   async function openAdminDashboard() {
     try {
       const token = localStorage.getItem('placemateToken');
@@ -133,42 +142,21 @@ const response = await fetch(
     }
   }
 
-  async function submitApplication(job) {
-    const studentName = prompt('Enter your full name:');
-    if (!studentName?.trim()) return;
-
-    const email = prompt('Enter your email address:');
-    if (!email?.trim()) return;
-
-    try {
-      const response = await fetch(
-        'http://localhost:5000/api/applications',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            studentName: studentName.trim(),
-            email: email.trim(),
-            jobId: job.id,
-            jobTitle: job.title,
-            company: job.company,
-          }),
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Application failed');
-      }
-
-      showToast(data.message || 'Application submitted successfully!', 'success');
-    } catch (error) {
-      showToast(error.message || 'Could not submit application.', 'error');
-    }
+  
+async function submitApplication(job) {
+  if (!loggedInUser) {
+    setSelectedJob(job);
+    setAuthMode('login');
+    setShowApplications(false);
+    setShowAdmin(false);
+    showToast('Please log in to view application options.', 'error');
+    return;
   }
+
+  setSelectedJob(job);
+  setStudentName(loggedInUser.name || '');
+  setApplicationEmail(loggedInUser.email || '');
+}
 
   async function handleAuth(event) {
     event.preventDefault();
@@ -717,6 +705,137 @@ const deleteJob = async (id) => {
         </section>
       )}
 
+      {/* Job Details and Application Form */}
+      {selectedJob && !authMode && (
+        <div className="job-modal-backdrop">
+          <section className="job-modal">
+            <button
+              type="button"
+              className="job-modal-close"
+              onClick={() => setSelectedJob(null)}
+              aria-label="Close job details"
+            >
+              ×
+            </button>
+
+            <span className="job-type">{selectedJob.type}</span>
+            <h2>{selectedJob.title}</h2>
+            <p className="company">{selectedJob.company}</p>
+            <p>📍 {selectedJob.location}</p>
+            <p><strong>Skills:</strong> {selectedJob.skills}</p>
+
+<div className="job-detail-section">
+  <h3>About the Role</h3>
+  <p>
+    Explore this opportunity at {selectedJob.company}.
+    Learn, contribute to real projects, and grow your career
+    with this {selectedJob.type?.toLowerCase()} position.
+  </p>
+</div>
+
+<div className="job-detail-section">
+  <h3>Key Responsibilities</h3>
+  <ul>
+    <li>Work on tasks related to {selectedJob.title}.</li>
+    <li>Collaborate with team members and communicate progress.</li>
+    <li>Learn relevant tools and follow project requirements.</li>
+  </ul>
+</div>
+
+<div className="job-detail-section">
+  <h3>Eligibility & Skills</h3>
+  <ul>
+    <li>Interest in {selectedJob.title} and willingness to learn.</li>
+    <li>Relevant skills: {selectedJob.skills}.</li>
+    <li>Suitable for candidates interested in this role.</li>
+  </ul>
+</div>
+
+            <p>
+              Review the role details above before submitting your application.
+            </p>
+            {!showApplicationForm && (
+  <button
+    type="button"
+    className="apply-btn"
+    onClick={() => setShowApplicationForm(true)}
+  >
+    Apply Now
+  </button>
+)}
+            {showApplicationForm && (
+            <form
+              className="application-form"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (isApplying) return;
+
+                setIsApplying(true);
+                try {
+                  const response = await fetch(
+                    'http://localhost:5000/api/applications',
+                    {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${localStorage.getItem('placemateToken')}`,
+                      },
+                      body: JSON.stringify({
+                        studentName: studentName.trim(),
+                        email: applicationEmail.trim(),
+                        jobId: selectedJob.id,
+                        jobTitle: selectedJob.title,
+                        company: selectedJob.company,
+                      }),
+                    }
+                  );
+
+                  const data = await response.json();
+                  if (!response.ok) {
+                    throw new Error(data.message || 'Application failed');
+                  }
+
+                  showToast(
+                    data.message || 'Application submitted successfully!',
+                    'success'
+                  );
+                  setSelectedJob(null);
+                } catch (error) {
+                  showToast(error.message || 'Could not submit application.', 'error');
+                } finally {
+                  setIsApplying(false);
+                }
+              }}
+            >
+            
+              <label>
+                Full name
+                <input
+                  value={studentName}
+                  onChange={(event) => setStudentName(event.target.value)}
+                  required
+                />
+              </label>
+
+              <label>
+                Email address
+                <input
+                  type="email"
+                  value={applicationEmail}
+                  onChange={(event) => setApplicationEmail(event.target.value)}
+                  required
+                />
+              </label>
+
+              <button type="submit" className="apply-btn" disabled={isApplying}>
+                {isApplying ? 'Submitting...' : 'Submit Application'}
+              </button>
+            </form>
+            )}
+          </section>
+        </div>
+      )}
+
       {/* Home page and jobs */}
       {!authMode && !showAdmin && !showApplications && (
         <>
@@ -893,5 +1012,4 @@ const deleteJob = async (id) => {
     </div>
   );
 }
-
 export default App;
