@@ -28,6 +28,9 @@ A full-stack web application designed to help students explore job opportunities
 **Database**
 - MongoDB
 
+- **live website link**
+- https://placement-frontend-plwq.onrender.com
+
 ## 📁 Project Structure
 
 ```text
